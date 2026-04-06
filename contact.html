@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系留言 - 简约展示型官网</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="logo">简约官网</div>
+            <div class="nav-links">
+                <a href="index.html">首页</a>
+                <a href="about.html">关于我们</a>
+                <a href="features.html">功能介绍</a>
+                <a href="data.html">数据展示</a>
+                <a href="contact.html" class="active">联系留言</a>
+            </div>
+            <div class="mobile-menu-btn">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 联系留言内容 -->
+    <section class="contact">
+        <div class="container">
+            <h2 class="scroll-reveal">联系留言</h2>
+            <div class="contact-content">
+                <div class="contact-form scroll-reveal">
+                    <form>
+                        <div class="form-group">
+                            <label for="name">姓名</label>
+                            <input type="text" id="name" name="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">邮箱</label>
+                            <input type="email" id="email" name="email" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="subject">主题</label>
+                            <input type="text" id="subject" name="subject" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">留言内容</label>
+                            <textarea id="message" name="message" required></textarea>
+                        </div>
+                        <button type="submit" class="btn">提交留言</button>
+                    </form>
+                </div>
+                <div class="contact-info scroll-reveal">
+                    <h3>联系我们</h3>
+                    <p><strong>地址：</strong>北京市朝阳区某某大厦1001室</p>
+                    <p><strong>电话：</strong>010-12345678</p>
+                    <p><strong>邮箱：</strong>info@example.com</p>
+                    <p><strong>工作时间：</strong>周一至周五 9:00-18:00</p>
+                    <p>如果您有任何问题或建议，欢迎随时联系我们，我们将尽快回复您。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-info">
+                    <h3>简约官网</h3>
+                    <p>专业的展示平台</p>
+                </div>
+                <div class="footer-links">
+                    <a href="index.html">首页</a>
+                    <a href="about.html">关于我们</a>
+                    <a href="features.html">功能介绍</a>
+                    <a href="data.html">数据展示</a>
+                    <a href="contact.html">联系留言</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 简约官网. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/script.js"></script>
+</body>
+</html>
