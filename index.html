@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简约展示型官网</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">LOGO</div>
+            <ul class="nav-menu">
+                <li><a href="#home" class="nav-link active">首页</a></li>
+                <li><a href="#about" class="nav-link">关于我们</a></li>
+                <li><a href="#features" class="nav-link">功能介绍</a></li>
+                <li><a href="#data" class="nav-link">数据展示</a></li>
+                <li><a href="#contact" class="nav-link">联系我们</a></li>
+            </ul>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <section id="home" class="hero">
+        <div class="hero-content">
+            <h1>简约之美，极致体验</h1>
+            <p>专业的解决方案，为您的业务赋能</p>
+            <a href="#about" class="btn">了解更多</a>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <div class="container">
+            <h2 class="section-title">关于我们</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>我们是谁</h3>
+                    <p>我们是一支充满激情的团队，致力于为客户提供最优质的产品和服务。凭借多年的行业经验和专业技术，我们不断创新，追求卓越。</p>
+                    <p>我们相信，优秀的产品源于对细节的极致追求和对用户体验的深刻理解。</p>
+                </div>
+                <div class="about-image">
+                    <div class="image-placeholder"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">功能介绍</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3>快速响应</h3>
+                    <p>毫秒级响应速度，为用户提供流畅的体验</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3>安全可靠</h3>
+                    <p>多重安全防护，保障数据安全</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3>跨端适配</h3>
+                    <p>完美适配各种设备，随时随地使用</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3>高效稳定</h3>
+                    <p>7x24小时稳定运行，服务不中断</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="data" class="data">
+        <div class="container">
+            <h2 class="section-title">数据展示</h2>
+            <div class="data-stats">
+                <div class="stat-item">
+                    <div class="stat-number" data-target="10000">0</div>
+                    <div class="stat-label">服务用户</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-target="500">0</div>
+                    <div class="stat-label">合作企业</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-target="99">0</div>
+                    <div class="stat-label">满意度%</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" data-target="24">0</div>
+                    <div class="stat-label">小时服务</div>
+                </div>
+            </div>
+            <div class="chart-container">
+                <canvas id="chart"></canvas>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="contact">
+        <div class="container">
+            <h2 class="section-title">联系我们</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <div class="info-item">
+                        <span class="info-icon">📍</span>
+                        <p>北京市朝阳区xxx路xxx号</p>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">📞</span>
+                        <p>400-123-4567</p>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">✉️</span>
+                        <p>contact@example.com</p>
+                    </div>
+                </div>
+                <form class="contact-form" id="contactForm">
+                    <div class="form-group">
+                        <input type="text" id="name" placeholder="请输入您的姓名" required>
+                        <div class="error-message" id="nameError">请输入有效的姓名（至少2个字符）</div>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="email" placeholder="请输入您的邮箱" required>
+                        <div class="error-message" id="emailError">请输入有效的邮箱地址</div>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="message" placeholder="请输入留言内容（至少10个字符）" required></textarea>
+                        <div class="error-message" id="messageError">请输入留言内容（至少10个字符）</div>
+                    </div>
+                    <button type="submit" class="btn">提交留言</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 简约展示型官网. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <div class="modal" id="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h3>提交成功</h3>
+            <p>感谢您的留言，我们会尽快与您联系！</p>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+</body>
+</html>
