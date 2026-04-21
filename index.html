@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>简约展示型官网</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">简约官网</div>
+            <button class="nav-toggle" id="navToggle">
+                <span class="toggle-line"></span>
+                <span class="toggle-line"></span>
+                <span class="toggle-line"></span>
+            </button>
+            <ul class="nav-menu" id="navMenu">
+                <li class="nav-item"><a href="#home" class="nav-link active">首页</a></li>
+                <li class="nav-item"><a href="#about" class="nav-link">关于我们</a></li>
+                <li class="nav-item"><a href="#features" class="nav-link">功能介绍</a></li>
+                <li class="nav-item"><a href="#data" class="nav-link">数据图表</a></li>
+                <li class="nav-item"><a href="#contact" class="nav-link">联系留言</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- 首页模块 -->
+    <section id="home" class="section section-home">
+        <div class="container">
+            <div class="carousel-container">
+                <div class="carousel" id="carousel">
+                    <div class="carousel-slide active">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=modern%20business%20technology%20abstract%20background%20blue%20gradient&image_size=landscape_16_9" alt="展示图1" class="carousel-img">
+                        <div class="carousel-caption">
+                            <h2>创新科技，引领未来</h2>
+                            <p>专注于为客户提供最优质的数字化解决方案</p>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=team%20collaboration%20workspace%20modern%20office&image_size=landscape_16_9" alt="展示图2" class="carousel-img">
+                        <div class="carousel-caption">
+                            <h2>专业团队，卓越服务</h2>
+                            <p>拥有经验丰富的专业团队，为您提供全方位支持</p>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=data%20visualization%20analytics%20dashboard%20technology&image_size=landscape_16_9" alt="展示图3" class="carousel-img">
+                        <div class="carousel-caption">
+                            <h2>数据驱动，智能决策</h2>
+                            <p>利用先进的数据分析技术，助力企业数字化转型</p>
+                        </div>
+                    </div>
+                </div>
+                <button class="carousel-btn prev" id="prevBtn">&#10094;</button>
+                <button class="carousel-btn next" id="nextBtn">&#10095;</button>
+                <div class="carousel-dots" id="carouselDots">
+                    <span class="dot active" data-index="0"></span>
+                    <span class="dot" data-index="1"></span>
+                    <span class="dot" data-index="2"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们模块 -->
+    <section id="about" class="section section-about">
+        <div class="container">
+            <h2 class="section-title">关于我们</h2>
+            <div class="about-content">
+                <div class="about-text">
+                    <h3>我们的愿景</h3>
+                    <p>成为行业领先的数字化解决方案提供商，通过创新技术助力企业实现数字化转型，创造更大的商业价值。</p>
+                    
+                    <h3>我们的使命</h3>
+                    <p>以客户为中心，专注于提供高品质、高效率的技术服务和产品，帮助客户解决实际业务问题，实现持续增长。</p>
+                    
+                    <h3>我们的价值观</h3>
+                    <ul class="values-list">
+                        <li><span class="value-icon">✓</span> 创新驱动：持续探索新技术、新理念</li>
+                        <li><span class="value-icon">✓</span> 品质至上：追求卓越的产品和服务质量</li>
+                        <li><span class="value-icon">✓</span> 诚信为本：建立长期信任的合作伙伴关系</li>
+                        <li><span class="value-icon">✓</span> 合作共赢：与客户共同成长，共享成功</li>
+                    </ul>
+                </div>
+                <div class="about-image">
+                    <img src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=professional%20business%20team%20working%20together%20modern%20office&image_size=square_hd" alt="团队介绍">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 功能介绍模块 -->
+    <section id="features" class="section section-features">
+        <div class="container">
+            <h2 class="section-title">功能介绍</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">🚀</div>
+                    <h3 class="feature-title">高效性能</h3>
+                    <p class="feature-desc">采用先进的技术架构，确保系统稳定高效运行，满足大规模业务需求。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🔒</div>
+                    <h3 class="feature-title">安全可靠</h3>
+                    <p class="feature-desc">多层次的安全防护机制，保护您的数据安全，符合国际安全标准。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📱</div>
+                    <h3 class="feature-title">跨平台支持</h3>
+                    <p class="feature-desc">完美支持PC端和移动端，随时随地访问您的业务数据。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">⚡</div>
+                    <h3 class="feature-title">快速部署</h3>
+                    <p class="feature-desc">一键部署，快速上线，减少运维成本，提升业务效率。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">📊</div>
+                    <h3 class="feature-title">数据分析</h3>
+                    <p class="feature-desc">强大的数据分析能力，可视化展示，助力智能决策。</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">🎯</div>
+                    <h3 class="feature-title">定制服务</h3>
+                    <p class="feature-desc">根据您的业务需求，提供个性化定制开发服务。</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 数据图表模块 -->
+    <section id="data" class="section section-data">
+        <div class="container">
+            <h2 class="section-title">数据图表</h2>
+            <div class="charts-container">
+                <!-- 柱状图 -->
+                <div class="chart-card">
+                    <h3 class="chart-title">季度销售数据</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="barChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 折线图 -->
+                <div class="chart-card">
+                    <h3 class="chart-title">用户增长趋势</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="lineChart"></canvas>
+                    </div>
+                </div>
+                
+                <!-- 饼图 -->
+                <div class="chart-card">
+                    <h3 class="chart-title">产品类型分布</h3>
+                    <div class="chart-wrapper">
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 联系留言模块 -->
+    <section id="contact" class="section section-contact">
+        <div class="container">
+            <h2 class="section-title">联系留言</h2>
+            <div class="contact-content">
+                <div class="contact-info">
+                    <h3>联系我们</h3>
+                    <div class="info-item">
+                        <span class="info-icon">📍</span>
+                        <div class="info-text">
+                            <h4>公司地址</h4>
+                            <p>北京市朝阳区科技园区A座888号</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">📞</span>
+                        <div class="info-text">
+                            <h4>联系电话</h4>
+                            <p>400-888-8888</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">✉️</span>
+                        <div class="info-text">
+                            <h4>电子邮箱</h4>
+                            <p>contact@example.com</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-icon">🕐</span>
+                        <div class="info-text">
+                            <h4>工作时间</h4>
+                            <p>周一至周五 9:00-18:00</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="contact-form-wrapper">
+                    <h3>留言表单</h3>
+                    <form id="contactForm" class="contact-form">
+                        <div class="form-group">
+                            <label for="name">姓名 *</label>
+                            <input type="text" id="name" name="name" placeholder="请输入您的姓名">
+                            <span class="error-msg"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">电子邮箱 *</label>
+                            <input type="email" id="email" name="email" placeholder="请输入您的电子邮箱">
+                            <span class="error-msg"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">联系电话</label>
+                            <input type="tel" id="phone" name="phone" placeholder="请输入您的联系电话">
+                            <span class="error-msg"></span>
+                        </div>
+                        <div class="form-group">
+                            <label for="message">留言内容 *</label>
+                            <textarea id="message" name="message" rows="5" placeholder="请输入您的留言内容"></textarea>
+                            <span class="error-msg"></span>
+                        </div>
+                        <button type="submit" class="submit-btn">提交留言</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-section">
+                    <h4>关于简约官网</h4>
+                    <p>专注于为客户提供最优质的数字化解决方案，助力企业实现数字化转型。</p>
+                </div>
+                <div class="footer-section">
+                    <h4>快速链接</h4>
+                    <ul class="footer-links">
+                        <li><a href="#home">首页</a></li>
+                        <li><a href="#about">关于我们</a></li>
+                        <li><a href="#features">功能介绍</a></li>
+                        <li><a href="#contact">联系我们</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>关注我们</h4>
+                    <div class="social-icons">
+                        <a href="#" class="social-icon">微信</a>
+                        <a href="#" class="social-icon">微博</a>
+                        <a href="#" class="social-icon">LinkedIn</a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 简约官网. 保留所有权利.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript模块 -->
+    <script src="js/navigation.js"></script>
+    <script src="js/carousel.js"></script>
+    <script src="js/charts.js"></script>
+    <script src="js/form.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
