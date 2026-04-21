@@ -1,12 +1,12 @@
 /**
  * 图表模块
  * 使用原生Canvas绘制数据图表
+ * 优化版本：支持响应式适配、性能优化
  */
 
 const ChartsModule = (function() {
     'use strict';
     
-    // 配置
     const config = {
         colors: [
             '#3498db',
@@ -19,77 +19,185 @@ const ChartsModule = (function() {
         gridColor: '#e0e0e0',
         textColor: '#666',
         axisColor: '#999',
-        animationDuration: 800,
         padding: {
-            top: 30,
-            right: 30,
-            bottom: 50,
-            left: 60
+            desktop: { top: 30, right: 30, bottom: 50, left: 60 },
+            mobile: { top: 20, right: 15, bottom: 40, left: 40 }
+        },
+        fonts: {
+            desktop: { label: '12px', value: '11px', legend: '11px' },
+            mobile: { label: '10px', value: '9px', legend: '9px' }
         }
     };
     
-    // 示例数据
     const sampleData = {
         bar: {
             labels: ['Q1', 'Q2', 'Q3', 'Q4'],
-            values: [120, 180, 150, 220],
-            title: '季度销售额(万元)'
+            values: [120, 180, 150, 220]
         },
         line: {
             labels: ['1月', '2月', '3月', '4月', '5月', '6月'],
-            values: [50, 80, 120, 180, 250, 320],
-            title: '用户增长趋势'
+            values: [50, 80, 120, 180, 250, 320]
         },
         pie: {
             labels: ['产品A', '产品B', '产品C', '产品D', '其他'],
-            values: [35, 25, 20, 15, 5],
-            title: '产品类型分布'
+            values: [35, 25, 20, 15, 5]
         }
     };
     
-    /**
-     * 初始化模块
-     */
-    function init() {
-        drawBarChart();
-        drawLineChart();
-        drawPieChart();
+    let resizeTimer = null;
+    const resizeDelay = 200;
+    
+    let isInitialized = false;
+    let observer = null;
+    
+    function getDeviceInfo() {
+        const width = window.innerWidth;
+        const isMobile = width <= 768;
+        const dpr = window.devicePixelRatio || 1;
+        
+        return {
+            isMobile,
+            dpr,
+            padding: isMobile ? config.padding.mobile : config.padding.desktop,
+            fonts: isMobile ? config.fonts.mobile : config.fonts.desktop
+        };
     }
     
-    /**
-     * 绘制柱状图
-     */
-    function drawBarChart() {
-        const canvas = document.getElementById('barChart');
-        if (!canvas) return;
+    function init() {
+        if (isInitialized) return;
+        
+        setupIntersectionObserver();
+        drawAllCharts();
+        bindEvents();
+        
+        isInitialized = true;
+        console.log('图表模块已初始化（优化版本）');
+    }
+    
+    function setupIntersectionObserver() {
+        if ('IntersectionObserver' in window) {
+            observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        const chartId = entry.target.id;
+                        redrawChart(chartId);
+                    }
+                });
+            }, { threshold: 0.1 });
+            
+            ['barChart', 'lineChart', 'pieChart'].forEach(id => {
+                const canvas = document.getElementById(id);
+                if (canvas) {
+                    observer.observe(canvas);
+                }
+            });
+        }
+    }
+    
+    function bindEvents() {
+        window.addEventListener('resize', handleResize);
+        document.addEventListener('visibilitychange', handleVisibilityChange);
+    }
+    
+    function handleResize() {
+        if (resizeTimer) {
+            clearTimeout(resizeTimer);
+        }
+        
+        resizeTimer = setTimeout(() => {
+            drawAllCharts();
+        }, resizeDelay);
+    }
+    
+    function handleVisibilityChange() {
+        if (document.visibilityState === 'visible') {
+            drawAllCharts();
+        }
+    }
+    
+    function drawAllCharts() {
+        try {
+            drawBarChart();
+            drawLineChart();
+            drawPieChart();
+        } catch (error) {
+            console.error('图表绘制错误:', error);
+        }
+    }
+    
+    function redrawChart(chartId) {
+        try {
+            switch (chartId) {
+                case 'barChart':
+                    drawBarChart();
+                    break;
+                case 'lineChart':
+                    drawLineChart();
+                    break;
+                case 'pieChart':
+                    drawPieChart();
+                    break;
+            }
+        } catch (error) {
+            console.error(`重绘图表 ${chartId} 失败:`, error);
+        }
+    }
+    
+    function setupCanvas(canvas) {
+        if (!canvas) return null;
+        
+        const device = getDeviceInfo();
+        const wrapper = canvas.parentElement;
+        
+        const displayWidth = wrapper.clientWidth || canvas.offsetWidth || 300;
+        const displayHeight = wrapper.clientHeight || canvas.offsetHeight || 200;
+        
+        canvas.width = displayWidth * device.dpr;
+        canvas.height = displayHeight * device.dpr;
+        
+        canvas.style.width = displayWidth + 'px';
+        canvas.style.height = displayHeight + 'px';
         
         const ctx = canvas.getContext('2d');
+        ctx.scale(device.dpr, device.dpr);
+        
+        return {
+            ctx,
+            width: displayWidth,
+            height: displayHeight,
+            device
+        };
+    }
+    
+    function drawBarChart() {
+        const canvas = document.getElementById('barChart');
+        const setup = setupCanvas(canvas);
+        if (!setup) return;
+        
+        const { ctx, width, height, device } = setup;
         const data = sampleData.bar;
-        
-        canvas.width = canvas.offsetWidth * 2;
-        canvas.height = canvas.offsetHeight * 2;
-        canvas.style.width = canvas.offsetWidth + 'px';
-        canvas.style.height = canvas.offsetHeight + 'px';
-        ctx.scale(2, 2);
-        
-        const width = canvas.offsetWidth;
-        const height = canvas.offsetHeight;
+        const padding = device.padding;
         
         const chartArea = {
-            x: config.padding.left,
-            y: config.padding.top,
-            width: width - config.padding.left - config.padding.right,
-            height: height - config.padding.top - config.padding.bottom
+            x: padding.left,
+            y: padding.top,
+            width: width - padding.left - padding.right,
+            height: height - padding.top - padding.bottom
         };
+        
+        if (chartArea.width <= 0 || chartArea.height <= 0) {
+            console.warn('柱状图区域太小，跳过绘制');
+            return;
+        }
         
         const maxValue = Math.max(...data.values);
         const barCount = data.values.length;
         const barGroupWidth = chartArea.width / barCount;
-        const barWidth = barGroupWidth * 0.6;
+        const barWidth = Math.max(barGroupWidth * 0.6, 20);
         
         ctx.clearRect(0, 0, width, height);
         
-        drawGrid(ctx, chartArea, maxValue, 5);
+        drawGrid(ctx, chartArea, maxValue, 5, device);
         
         data.values.forEach((value, index) => {
             const barHeight = (value / maxValue) * chartArea.height;
@@ -100,41 +208,38 @@ const ChartsModule = (function() {
             ctx.fillRect(x, y, barWidth, barHeight);
             
             ctx.fillStyle = config.textColor;
-            ctx.font = '12px Microsoft YaHei';
+            ctx.font = `${device.fonts.label} Microsoft YaHei`;
             ctx.textAlign = 'center';
-            ctx.fillText(data.labels[index], x + barWidth / 2, chartArea.y + chartArea.height + 20);
+            ctx.fillText(data.labels[index], x + barWidth / 2, chartArea.y + chartArea.height + 15);
             
-            ctx.fillStyle = '#333';
-            ctx.font = 'bold 11px Microsoft YaHei';
-            ctx.fillText(value.toString(), x + barWidth / 2, y - 8);
+            if (barHeight > 20) {
+                ctx.fillStyle = '#333';
+                ctx.font = `bold ${device.fonts.value} Microsoft YaHei`;
+                ctx.fillText(value.toString(), x + barWidth / 2, y - 6);
+            }
         });
     }
     
-    /**
-     * 绘制折线图
-     */
     function drawLineChart() {
         const canvas = document.getElementById('lineChart');
-        if (!canvas) return;
+        const setup = setupCanvas(canvas);
+        if (!setup) return;
         
-        const ctx = canvas.getContext('2d');
+        const { ctx, width, height, device } = setup;
         const data = sampleData.line;
-        
-        canvas.width = canvas.offsetWidth * 2;
-        canvas.height = canvas.offsetHeight * 2;
-        canvas.style.width = canvas.offsetWidth + 'px';
-        canvas.style.height = canvas.offsetHeight + 'px';
-        ctx.scale(2, 2);
-        
-        const width = canvas.offsetWidth;
-        const height = canvas.offsetHeight;
+        const padding = device.padding;
         
         const chartArea = {
-            x: config.padding.left,
-            y: config.padding.top,
-            width: width - config.padding.left - config.padding.right,
-            height: height - config.padding.top - config.padding.bottom
+            x: padding.left,
+            y: padding.top,
+            width: width - padding.left - padding.right,
+            height: height - padding.top - padding.bottom
         };
+        
+        if (chartArea.width <= 0 || chartArea.height <= 0) {
+            console.warn('折线图区域太小，跳过绘制');
+            return;
+        }
         
         const maxValue = Math.max(...data.values);
         const points = [];
@@ -147,7 +252,7 @@ const ChartsModule = (function() {
         
         ctx.clearRect(0, 0, width, height);
         
-        drawGrid(ctx, chartArea, maxValue, 5);
+        drawGrid(ctx, chartArea, maxValue, 5, device);
         
         ctx.beginPath();
         ctx.moveTo(points[0].x, chartArea.y + chartArea.height);
@@ -165,7 +270,7 @@ const ChartsModule = (function() {
         
         ctx.beginPath();
         ctx.strokeStyle = config.colors[0];
-        ctx.lineWidth = 3;
+        ctx.lineWidth = device.isMobile ? 2 : 3;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         
@@ -178,49 +283,43 @@ const ChartsModule = (function() {
         });
         ctx.stroke();
         
+        const pointRadius = device.isMobile ? 4 : 6;
         points.forEach((point, index) => {
             ctx.beginPath();
-            ctx.arc(point.x, point.y, 6, 0, Math.PI * 2);
+            ctx.arc(point.x, point.y, pointRadius, 0, Math.PI * 2);
             ctx.fillStyle = '#fff';
             ctx.fill();
             ctx.strokeStyle = config.colors[0];
             ctx.lineWidth = 2;
             ctx.stroke();
             
-            ctx.fillStyle = '#333';
-            ctx.font = 'bold 11px Microsoft YaHei';
-            ctx.textAlign = 'center';
-            ctx.fillText(point.value.toString(), point.x, point.y - 12);
+            if (chartArea.height > 100) {
+                ctx.fillStyle = '#333';
+                ctx.font = `bold ${device.fonts.value} Microsoft YaHei`;
+                ctx.textAlign = 'center';
+                ctx.fillText(point.value.toString(), point.x, point.y - 10);
+            }
             
             ctx.fillStyle = config.textColor;
-            ctx.font = '12px Microsoft YaHei';
-            ctx.fillText(data.labels[index], point.x, chartArea.y + chartArea.height + 20);
+            ctx.font = `${device.fonts.label} Microsoft YaHei`;
+            ctx.fillText(data.labels[index], point.x, chartArea.y + chartArea.height + 15);
         });
     }
     
-    /**
-     * 绘制饼图
-     */
     function drawPieChart() {
         const canvas = document.getElementById('pieChart');
-        if (!canvas) return;
+        const setup = setupCanvas(canvas);
+        if (!setup) return;
         
-        const ctx = canvas.getContext('2d');
+        const { ctx, width, height, device } = setup;
         const data = sampleData.pie;
-        
-        canvas.width = canvas.offsetWidth * 2;
-        canvas.height = canvas.offsetHeight * 2;
-        canvas.style.width = canvas.offsetWidth + 'px';
-        canvas.style.height = canvas.offsetHeight + 'px';
-        ctx.scale(2, 2);
-        
-        const width = canvas.offsetWidth;
-        const height = canvas.offsetHeight;
         
         const total = data.values.reduce((sum, value) => sum + value, 0);
         const centerX = width / 2;
-        const centerY = height / 2;
-        const radius = Math.min(width, height) / 2 - 60;
+        const centerY = height / 2 - 20;
+        
+        const minDimension = Math.min(width, height);
+        const radius = Math.max(minDimension / 2 - (device.isMobile ? 50 : 60), 30);
         
         ctx.clearRect(0, 0, width, height);
         
@@ -237,48 +336,65 @@ const ChartsModule = (function() {
             ctx.fillStyle = config.colors[index % config.colors.length];
             ctx.fill();
             
-            const midAngle = startAngle + sliceAngle / 2;
-            const labelRadius = radius + 25;
-            const labelX = centerX + Math.cos(midAngle) * labelRadius;
-            const labelY = centerY + Math.sin(midAngle) * labelRadius;
-            
-            ctx.fillStyle = config.textColor;
-            ctx.font = '11px Microsoft YaHei';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            
-            const percentage = ((value / total) * 100).toFixed(1) + '%';
-            ctx.fillText(percentage, labelX, labelY);
+            if (!device.isMobile && sliceAngle > 0.2) {
+                const midAngle = startAngle + sliceAngle / 2;
+                const labelRadius = radius + 20;
+                const labelX = centerX + Math.cos(midAngle) * labelRadius;
+                const labelY = centerY + Math.sin(midAngle) * labelRadius;
+                
+                ctx.fillStyle = config.textColor;
+                ctx.font = `${device.fonts.legend} Microsoft YaHei`;
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                
+                const percentage = ((value / total) * 100).toFixed(1) + '%';
+                ctx.fillText(percentage, labelX, labelY);
+            }
             
             startAngle = endAngle;
         });
         
-        const legendY = height - 25;
-        const legendItemWidth = 80;
-        const legendStartX = (width - data.labels.length * legendItemWidth) / 2;
+        drawPieLegend(ctx, width, height, data, device);
+    }
+    
+    function drawPieLegend(ctx, width, height, data, device) {
+        const legendY = height - (device.isMobile ? 35 : 30);
+        const totalLabels = data.labels.length;
+        
+        let legendItemWidth;
+        if (device.isMobile) {
+            legendItemWidth = width / Math.min(totalLabels, 3);
+        } else {
+            legendItemWidth = Math.min(80, width / totalLabels);
+        }
+        
+        const itemsPerRow = device.isMobile ? 3 : totalLabels;
+        const rows = Math.ceil(totalLabels / itemsPerRow);
+        const startY = legendY - (rows - 1) * 18;
         
         data.labels.forEach((label, index) => {
-            const x = legendStartX + index * legendItemWidth;
+            const row = Math.floor(index / itemsPerRow);
+            const col = index % itemsPerRow;
+            
+            const rowItemWidth = (row === rows - 1 && totalLabels % itemsPerRow !== 0)
+                ? width / (totalLabels % itemsPerRow)
+                : width / itemsPerRow;
+            
+            const x = col * rowItemWidth + rowItemWidth / 2 - 30;
+            const y = startY + row * 18;
             
             ctx.fillStyle = config.colors[index % config.colors.length];
-            ctx.fillRect(x, legendY, 12, 12);
+            ctx.fillRect(x, y, 10, 10);
             
             ctx.fillStyle = config.textColor;
-            ctx.font = '11px Microsoft YaHei';
+            ctx.font = `${device.fonts.legend} Microsoft YaHei`;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillText(label, x + 18, legendY + 6);
+            ctx.fillText(label, x + 14, y + 5);
         });
     }
     
-    /**
-     * 绘制网格和坐标轴
-     * @param {CanvasRenderingContext2D} ctx - Canvas上下文
-     * @param {Object} chartArea - 图表区域
-     * @param {number} maxValue - 最大值
-     * @param {number} gridLines - 网格线数量
-     */
-    function drawGrid(ctx, chartArea, maxValue, gridLines) {
+    function drawGrid(ctx, chartArea, maxValue, gridLines, device) {
         ctx.strokeStyle = config.gridColor;
         ctx.lineWidth = 1;
         
@@ -292,10 +408,10 @@ const ChartsModule = (function() {
             ctx.stroke();
             
             ctx.fillStyle = config.textColor;
-            ctx.font = '11px Microsoft YaHei';
+            ctx.font = `${device.fonts.value} Microsoft YaHei`;
             ctx.textAlign = 'right';
             ctx.textBaseline = 'middle';
-            ctx.fillText(Math.round(value).toString(), chartArea.x - 10, y);
+            ctx.fillText(Math.round(value).toString(), chartArea.x - 8, y);
         }
         
         ctx.strokeStyle = config.axisColor;
@@ -307,29 +423,46 @@ const ChartsModule = (function() {
         ctx.stroke();
     }
     
-    // 公开API
-    return {
-        init: init,
-        refresh: function() {
-            drawBarChart();
-            drawLineChart();
-            drawPieChart();
+    function refresh() {
+        if (resizeTimer) {
+            clearTimeout(resizeTimer);
         }
+        drawAllCharts();
+    }
+    
+    function destroy() {
+        if (resizeTimer) {
+            clearTimeout(resizeTimer);
+            resizeTimer = null;
+        }
+        
+        if (observer) {
+            observer.disconnect();
+            observer = null;
+        }
+        
+        window.removeEventListener('resize', handleResize);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
+        
+        isInitialized = false;
+    }
+    
+    return {
+        init,
+        refresh,
+        destroy,
+        getDeviceInfo
     };
 })();
 
-// 当DOM加载完成后初始化
 document.addEventListener('DOMContentLoaded', function() {
     if (typeof ChartsModule !== 'undefined') {
         ChartsModule.init();
     }
 });
 
-// 窗口大小改变时重新绘制图表
-window.addEventListener('resize', function() {
-    if (typeof ChartsModule !== 'undefined') {
-        setTimeout(function() {
-            ChartsModule.refresh();
-        }, 100);
+window.addEventListener('beforeunload', function() {
+    if (typeof ChartsModule !== 'undefined' && typeof ChartsModule.destroy === 'function') {
+        ChartsModule.destroy();
     }
 });
