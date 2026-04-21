@@ -1,7 +1,6 @@
 /**
- * 图表模块
- * 使用原生Canvas绘制数据图表
- * 优化版本：支持响应式适配、性能优化
+ * 图表模块 - 完全动态自适应版本
+ * 所有参数基于画布实际尺寸动态计算，实现流畅的连续适配
  */
 
 const ChartsModule = (function() {
@@ -19,13 +18,42 @@ const ChartsModule = (function() {
         gridColor: '#e0e0e0',
         textColor: '#666',
         axisColor: '#999',
-        padding: {
-            desktop: { top: 30, right: 30, bottom: 50, left: 60 },
-            mobile: { top: 20, right: 15, bottom: 40, left: 40 }
-        },
-        fonts: {
-            desktop: { label: '12px', value: '11px', legend: '11px' },
-            mobile: { label: '10px', value: '9px', legend: '9px' }
+        
+        scaling: {
+            paddingLeftFactor: 0.15,
+            paddingRightFactor: 0.05,
+            paddingTopFactor: 0.08,
+            paddingBottomFactor: 0.15,
+            
+            minPaddingLeft: 30,
+            maxPaddingLeft: 80,
+            minPaddingRight: 10,
+            maxPaddingRight: 40,
+            minPaddingTop: 15,
+            maxPaddingTop: 40,
+            minPaddingBottom: 25,
+            maxPaddingBottom: 60,
+            
+            minFontSize: 8,
+            maxFontSize: 14,
+            fontSizeFactor: 0.03,
+            
+            minPointRadius: 3,
+            maxPointRadius: 7,
+            minLineWidth: 1.5,
+            maxLineWidth: 3,
+            
+            pieRadiusFactor: 0.35,
+            pieMinRadius: 25,
+            pieMaxRadius: 100,
+            
+            barWidthFactor: 0.5,
+            barMinWidth: 15,
+            barMaxWidth: 60,
+            
+            legendItemMinWidth: 50,
+            legendItemMaxWidth: 90,
+            legendSpacing: 15
         }
     };
     
@@ -45,21 +73,92 @@ const ChartsModule = (function() {
     };
     
     let resizeTimer = null;
-    const resizeDelay = 200;
-    
+    const resizeDelay = 150;
     let isInitialized = false;
     let observer = null;
     
-    function getDeviceInfo() {
-        const width = window.innerWidth;
-        const isMobile = width <= 768;
-        const dpr = window.devicePixelRatio || 1;
+    function clamp(value, min, max) {
+        return Math.min(Math.max(value, min), max);
+    }
+    
+    function linearScale(value, inMin, inMax, outMin, outMax) {
+        if (inMax - inMin === 0) return outMin;
+        return outMin + ((value - inMin) / (inMax - inMin)) * (outMax - outMin);
+    }
+    
+    function calculateDynamicParams(canvasWidth, canvasHeight) {
+        const minDimension = Math.min(canvasWidth, canvasHeight);
+        const maxDimension = Math.max(canvasWidth, canvasHeight);
         
+        const params = {
+            width: canvasWidth,
+            height: canvasHeight,
+            minDimension,
+            maxDimension
+        };
+        
+        params.paddingLeft = clamp(
+            canvasWidth * config.scaling.paddingLeftFactor,
+            config.scaling.minPaddingLeft,
+            config.scaling.maxPaddingLeft
+        );
+        
+        params.paddingRight = clamp(
+            canvasWidth * config.scaling.paddingRightFactor,
+            config.scaling.minPaddingRight,
+            config.scaling.maxPaddingRight
+        );
+        
+        params.paddingTop = clamp(
+            canvasHeight * config.scaling.paddingTopFactor,
+            config.scaling.minPaddingTop,
+            config.scaling.maxPaddingTop
+        );
+        
+        params.paddingBottom = clamp(
+            canvasHeight * config.scaling.paddingBottomFactor,
+            config.scaling.minPaddingBottom,
+            config.scaling.maxPaddingBottom
+        );
+        
+        params.labelFontSize = clamp(
+            minDimension * config.scaling.fontSizeFactor,
+            config.scaling.minFontSize,
+            config.scaling.maxFontSize
+        );
+        
+        params.valueFontSize = Math.max(params.labelFontSize - 1, config.scaling.minFontSize);
+        params.legendFontSize = Math.max(params.labelFontSize - 2, config.scaling.minFontSize);
+        
+        params.pointRadius = clamp(
+            linearScale(minDimension, 100, 400, config.scaling.minPointRadius, config.scaling.maxPointRadius),
+            config.scaling.minPointRadius,
+            config.scaling.maxPointRadius
+        );
+        
+        params.lineWidth = clamp(
+            linearScale(minDimension, 100, 400, config.scaling.minLineWidth, config.scaling.maxLineWidth),
+            config.scaling.minLineWidth,
+            config.scaling.maxLineWidth
+        );
+        
+        params.showValueLabels = canvasHeight > 150 && params.valueFontSize >= 9;
+        params.showXAxisLabels = canvasWidth > 200 && params.labelFontSize >= 9;
+        params.showYAxisLabels = canvasHeight > 120 && params.valueFontSize >= 8;
+        
+        params.showPiePercentageLabels = canvasWidth > 280 && minDimension > 150;
+        params.pieLegendRows = Math.ceil(sampleData.pie.labels.length / 
+            Math.max(1, Math.floor(canvasWidth / 80)));
+        
+        return params;
+    }
+    
+    function calculateChartArea(params) {
         return {
-            isMobile,
-            dpr,
-            padding: isMobile ? config.padding.mobile : config.padding.desktop,
-            fonts: isMobile ? config.fonts.mobile : config.fonts.desktop
+            x: params.paddingLeft,
+            y: params.paddingTop,
+            width: params.width - params.paddingLeft - params.paddingRight,
+            height: params.height - params.paddingTop - params.paddingBottom
         };
     }
     
@@ -71,7 +170,7 @@ const ChartsModule = (function() {
         bindEvents();
         
         isInitialized = true;
-        console.log('图表模块已初始化（优化版本）');
+        console.log('图表模块已初始化（完全动态自适应版本）');
     }
     
     function setupIntersectionObserver() {
@@ -146,27 +245,36 @@ const ChartsModule = (function() {
     function setupCanvas(canvas) {
         if (!canvas) return null;
         
-        const device = getDeviceInfo();
+        const dpr = window.devicePixelRatio || 1;
         const wrapper = canvas.parentElement;
         
-        const displayWidth = wrapper.clientWidth || canvas.offsetWidth || 300;
-        const displayHeight = wrapper.clientHeight || canvas.offsetHeight || 200;
+        let displayWidth = wrapper.clientWidth || canvas.offsetWidth || 300;
+        let displayHeight = wrapper.clientHeight || canvas.offsetHeight || 200;
         
-        canvas.width = displayWidth * device.dpr;
-        canvas.height = displayHeight * device.dpr;
+        if (displayWidth <= 0) displayWidth = 300;
+        if (displayHeight <= 0) displayHeight = 200;
+        
+        canvas.width = displayWidth * dpr;
+        canvas.height = displayHeight * dpr;
         
         canvas.style.width = displayWidth + 'px';
         canvas.style.height = displayHeight + 'px';
         
         const ctx = canvas.getContext('2d');
-        ctx.scale(device.dpr, device.dpr);
+        ctx.scale(dpr, dpr);
+        
+        const params = calculateDynamicParams(displayWidth, displayHeight);
         
         return {
             ctx,
-            width: displayWidth,
-            height: displayHeight,
-            device
+            params,
+            chartArea: calculateChartArea(params)
         };
+    }
+    
+    function measureText(ctx, text, fontSize) {
+        ctx.font = `${fontSize}px Microsoft YaHei`;
+        return ctx.measureText(text).width;
     }
     
     function drawBarChart() {
@@ -174,30 +282,28 @@ const ChartsModule = (function() {
         const setup = setupCanvas(canvas);
         if (!setup) return;
         
-        const { ctx, width, height, device } = setup;
+        const { ctx, params, chartArea } = setup;
         const data = sampleData.bar;
-        const padding = device.padding;
         
-        const chartArea = {
-            x: padding.left,
-            y: padding.top,
-            width: width - padding.left - padding.right,
-            height: height - padding.top - padding.bottom
-        };
-        
-        if (chartArea.width <= 0 || chartArea.height <= 0) {
+        if (chartArea.width <= 10 || chartArea.height <= 10) {
             console.warn('柱状图区域太小，跳过绘制');
             return;
         }
         
+        ctx.clearRect(0, 0, params.width, params.height);
+        
         const maxValue = Math.max(...data.values);
         const barCount = data.values.length;
         const barGroupWidth = chartArea.width / barCount;
-        const barWidth = Math.max(barGroupWidth * 0.6, 20);
         
-        ctx.clearRect(0, 0, width, height);
+        const barWidth = clamp(
+            barGroupWidth * config.scaling.barWidthFactor,
+            config.scaling.barMinWidth,
+            Math.min(barGroupWidth * 0.8, config.scaling.barMaxWidth)
+        );
         
-        drawGrid(ctx, chartArea, maxValue, 5, device);
+        const gridLineCount = Math.max(3, Math.min(6, Math.floor(chartArea.height / 40)));
+        drawGrid(ctx, chartArea, maxValue, gridLineCount, params);
         
         data.values.forEach((value, index) => {
             const barHeight = (value / maxValue) * chartArea.height;
@@ -207,15 +313,20 @@ const ChartsModule = (function() {
             ctx.fillStyle = config.colors[index % config.colors.length];
             ctx.fillRect(x, y, barWidth, barHeight);
             
-            ctx.fillStyle = config.textColor;
-            ctx.font = `${device.fonts.label} Microsoft YaHei`;
-            ctx.textAlign = 'center';
-            ctx.fillText(data.labels[index], x + barWidth / 2, chartArea.y + chartArea.height + 15);
+            if (params.showXAxisLabels) {
+                ctx.fillStyle = config.textColor;
+                ctx.font = `${params.labelFontSize}px Microsoft YaHei`;
+                ctx.textAlign = 'center';
+                
+                const labelY = chartArea.y + chartArea.height + params.labelFontSize + 5;
+                ctx.fillText(data.labels[index], x + barWidth / 2, labelY);
+            }
             
-            if (barHeight > 20) {
+            if (params.showValueLabels && barHeight > params.valueFontSize * 2) {
                 ctx.fillStyle = '#333';
-                ctx.font = `bold ${device.fonts.value} Microsoft YaHei`;
-                ctx.fillText(value.toString(), x + barWidth / 2, y - 6);
+                ctx.font = `bold ${params.valueFontSize}px Microsoft YaHei`;
+                ctx.textAlign = 'center';
+                ctx.fillText(value.toString(), x + barWidth / 2, y - 4);
             }
         });
     }
@@ -225,21 +336,15 @@ const ChartsModule = (function() {
         const setup = setupCanvas(canvas);
         if (!setup) return;
         
-        const { ctx, width, height, device } = setup;
+        const { ctx, params, chartArea } = setup;
         const data = sampleData.line;
-        const padding = device.padding;
         
-        const chartArea = {
-            x: padding.left,
-            y: padding.top,
-            width: width - padding.left - padding.right,
-            height: height - padding.top - padding.bottom
-        };
-        
-        if (chartArea.width <= 0 || chartArea.height <= 0) {
+        if (chartArea.width <= 10 || chartArea.height <= 10) {
             console.warn('折线图区域太小，跳过绘制');
             return;
         }
+        
+        ctx.clearRect(0, 0, params.width, params.height);
         
         const maxValue = Math.max(...data.values);
         const points = [];
@@ -250,9 +355,8 @@ const ChartsModule = (function() {
             points.push({ x, y, value });
         });
         
-        ctx.clearRect(0, 0, width, height);
-        
-        drawGrid(ctx, chartArea, maxValue, 5, device);
+        const gridLineCount = Math.max(3, Math.min(6, Math.floor(chartArea.height / 40)));
+        drawGrid(ctx, chartArea, maxValue, gridLineCount, params);
         
         ctx.beginPath();
         ctx.moveTo(points[0].x, chartArea.y + chartArea.height);
@@ -265,12 +369,12 @@ const ChartsModule = (function() {
         });
         ctx.lineTo(points[points.length - 1].x, chartArea.y + chartArea.height);
         ctx.closePath();
-        ctx.fillStyle = 'rgba(52, 152, 219, 0.2)';
+        ctx.fillStyle = 'rgba(52, 152, 219, 0.15)';
         ctx.fill();
         
         ctx.beginPath();
         ctx.strokeStyle = config.colors[0];
-        ctx.lineWidth = device.isMobile ? 2 : 3;
+        ctx.lineWidth = params.lineWidth;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         
@@ -283,26 +387,29 @@ const ChartsModule = (function() {
         });
         ctx.stroke();
         
-        const pointRadius = device.isMobile ? 4 : 6;
         points.forEach((point, index) => {
             ctx.beginPath();
-            ctx.arc(point.x, point.y, pointRadius, 0, Math.PI * 2);
+            ctx.arc(point.x, point.y, params.pointRadius, 0, Math.PI * 2);
             ctx.fillStyle = '#fff';
             ctx.fill();
             ctx.strokeStyle = config.colors[0];
             ctx.lineWidth = 2;
             ctx.stroke();
             
-            if (chartArea.height > 100) {
+            if (params.showValueLabels && chartArea.height > 120) {
                 ctx.fillStyle = '#333';
-                ctx.font = `bold ${device.fonts.value} Microsoft YaHei`;
+                ctx.font = `bold ${params.valueFontSize}px Microsoft YaHei`;
                 ctx.textAlign = 'center';
-                ctx.fillText(point.value.toString(), point.x, point.y - 10);
+                ctx.fillText(point.value.toString(), point.x, point.y - params.pointRadius - 4);
             }
             
-            ctx.fillStyle = config.textColor;
-            ctx.font = `${device.fonts.label} Microsoft YaHei`;
-            ctx.fillText(data.labels[index], point.x, chartArea.y + chartArea.height + 15);
+            if (params.showXAxisLabels) {
+                ctx.fillStyle = config.textColor;
+                ctx.font = `${params.labelFontSize}px Microsoft YaHei`;
+                ctx.textAlign = 'center';
+                const labelY = chartArea.y + chartArea.height + params.labelFontSize + 5;
+                ctx.fillText(data.labels[index], point.x, labelY);
+            }
         });
     }
     
@@ -311,17 +418,29 @@ const ChartsModule = (function() {
         const setup = setupCanvas(canvas);
         if (!setup) return;
         
-        const { ctx, width, height, device } = setup;
+        const { ctx, params } = setup;
         const data = sampleData.pie;
         
+        if (params.width <= 20 || params.height <= 20) {
+            console.warn('饼图区域太小，跳过绘制');
+            return;
+        }
+        
+        ctx.clearRect(0, 0, params.width, params.height);
+        
         const total = data.values.reduce((sum, value) => sum + value, 0);
-        const centerX = width / 2;
-        const centerY = height / 2 - 20;
         
-        const minDimension = Math.min(width, height);
-        const radius = Math.max(minDimension / 2 - (device.isMobile ? 50 : 60), 30);
+        const availableHeight = params.height - params.paddingTop - params.legendFontSize * 4 - 20;
+        const availableWidth = params.width - params.paddingLeft - params.paddingRight;
         
-        ctx.clearRect(0, 0, width, height);
+        const radius = clamp(
+            Math.min(availableWidth, availableHeight) * config.scaling.pieRadiusFactor,
+            config.scaling.pieMinRadius,
+            config.scaling.pieMaxRadius
+        );
+        
+        const centerX = params.width / 2;
+        const centerY = params.paddingTop + radius + 10;
         
         let startAngle = -Math.PI / 2;
         
@@ -336,14 +455,14 @@ const ChartsModule = (function() {
             ctx.fillStyle = config.colors[index % config.colors.length];
             ctx.fill();
             
-            if (!device.isMobile && sliceAngle > 0.2) {
+            if (params.showPiePercentageLabels && sliceAngle > 0.15) {
                 const midAngle = startAngle + sliceAngle / 2;
-                const labelRadius = radius + 20;
+                const labelRadius = radius + params.legendFontSize + 8;
                 const labelX = centerX + Math.cos(midAngle) * labelRadius;
                 const labelY = centerY + Math.sin(midAngle) * labelRadius;
                 
                 ctx.fillStyle = config.textColor;
-                ctx.font = `${device.fonts.legend} Microsoft YaHei`;
+                ctx.font = `${params.legendFontSize}px Microsoft YaHei`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 
@@ -354,47 +473,77 @@ const ChartsModule = (function() {
             startAngle = endAngle;
         });
         
-        drawPieLegend(ctx, width, height, data, device);
+        drawPieLegendDynamic(ctx, params, data);
     }
     
-    function drawPieLegend(ctx, width, height, data, device) {
-        const legendY = height - (device.isMobile ? 35 : 30);
+    function drawPieLegendDynamic(ctx, params, data) {
         const totalLabels = data.labels.length;
+        if (totalLabels === 0) return;
         
-        let legendItemWidth;
-        if (device.isMobile) {
-            legendItemWidth = width / Math.min(totalLabels, 3);
-        } else {
-            legendItemWidth = Math.min(80, width / totalLabels);
+        const legendFontSize = params.legendFontSize;
+        const markerSize = Math.max(8, legendFontSize * 0.8);
+        const textSpacing = Math.max(4, legendFontSize * 0.4);
+        const itemSpacing = Math.max(10, legendFontSize * 1.2);
+        
+        const itemWidths = data.labels.map(label => 
+            markerSize + textSpacing + measureText(ctx, label, legendFontSize)
+        );
+        const maxItemWidth = Math.max(...itemWidths);
+        
+        const minItemsPerRow = 1;
+        const maxItemsPerRow = Math.min(totalLabels, Math.max(1, Math.floor(params.width / (maxItemWidth + itemSpacing))));
+        
+        let bestItemsPerRow = maxItemsPerRow;
+        let bestRowCount = Math.ceil(totalLabels / bestItemsPerRow);
+        let bestTotalHeight = bestRowCount * (markerSize + 5);
+        
+        for (let testItems = maxItemsPerRow; testItems >= minItemsPerRow; testItems--) {
+            const rowCount = Math.ceil(totalLabels / testItems);
+            const itemsInLastRow = totalLabels % testItems || testItems;
+            const rowWidth = testItems * maxItemWidth + (testItems - 1) * itemSpacing;
+            const lastRowWidth = itemsInLastRow * maxItemWidth + (itemsInLastRow - 1) * itemSpacing;
+            
+            if (rowWidth <= params.width * 0.9 && lastRowWidth <= params.width * 0.9) {
+                bestItemsPerRow = testItems;
+                bestRowCount = rowCount;
+                bestTotalHeight = rowCount * (markerSize + 5);
+                break;
+            }
         }
         
-        const itemsPerRow = device.isMobile ? 3 : totalLabels;
-        const rows = Math.ceil(totalLabels / itemsPerRow);
-        const startY = legendY - (rows - 1) * 18;
+        const itemsPerRow = bestItemsPerRow;
+        const rowCount = bestRowCount;
+        
+        const legendStartY = params.height - bestTotalHeight - 10;
+        const totalRowWidth = itemsPerRow * maxItemWidth + (itemsPerRow - 1) * itemSpacing;
+        const legendStartX = Math.max(10, (params.width - totalRowWidth) / 2);
         
         data.labels.forEach((label, index) => {
             const row = Math.floor(index / itemsPerRow);
             const col = index % itemsPerRow;
             
-            const rowItemWidth = (row === rows - 1 && totalLabels % itemsPerRow !== 0)
-                ? width / (totalLabels % itemsPerRow)
-                : width / itemsPerRow;
+            const itemsInThisRow = (row === rowCount - 1 && totalLabels % itemsPerRow !== 0)
+                ? totalLabels % itemsPerRow
+                : itemsPerRow;
             
-            const x = col * rowItemWidth + rowItemWidth / 2 - 30;
-            const y = startY + row * 18;
+            const thisRowWidth = itemsInThisRow * maxItemWidth + (itemsInThisRow - 1) * itemSpacing;
+            const thisRowStartX = Math.max(10, (params.width - thisRowWidth) / 2);
+            
+            const x = thisRowStartX + col * (maxItemWidth + itemSpacing);
+            const y = legendStartY + row * (markerSize + 5);
             
             ctx.fillStyle = config.colors[index % config.colors.length];
-            ctx.fillRect(x, y, 10, 10);
+            ctx.fillRect(x, y, markerSize, markerSize);
             
             ctx.fillStyle = config.textColor;
-            ctx.font = `${device.fonts.legend} Microsoft YaHei`;
+            ctx.font = `${legendFontSize}px Microsoft YaHei`;
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillText(label, x + 14, y + 5);
+            ctx.fillText(label, x + markerSize + textSpacing, y + markerSize / 2);
         });
     }
     
-    function drawGrid(ctx, chartArea, maxValue, gridLines, device) {
+    function drawGrid(ctx, chartArea, maxValue, gridLines, params) {
         ctx.strokeStyle = config.gridColor;
         ctx.lineWidth = 1;
         
@@ -407,15 +556,17 @@ const ChartsModule = (function() {
             ctx.lineTo(chartArea.x + chartArea.width, y);
             ctx.stroke();
             
-            ctx.fillStyle = config.textColor;
-            ctx.font = `${device.fonts.value} Microsoft YaHei`;
-            ctx.textAlign = 'right';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(Math.round(value).toString(), chartArea.x - 8, y);
+            if (params.showYAxisLabels) {
+                ctx.fillStyle = config.textColor;
+                ctx.font = `${params.valueFontSize}px Microsoft YaHei`;
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(Math.round(value).toString(), chartArea.x - 5, y);
+            }
         }
         
         ctx.strokeStyle = config.axisColor;
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 1.5;
         ctx.beginPath();
         ctx.moveTo(chartArea.x, chartArea.y);
         ctx.lineTo(chartArea.x, chartArea.y + chartArea.height);
@@ -451,7 +602,7 @@ const ChartsModule = (function() {
         init,
         refresh,
         destroy,
-        getDeviceInfo
+        calculateDynamicParams
     };
 })();
 
